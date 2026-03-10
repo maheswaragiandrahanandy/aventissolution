@@ -1,0 +1,572 @@
+import React, { useState } from 'react';
+import { 
+  LayoutDashboard, 
+  Monitor, 
+  BookOpen, 
+  TrafficCone, 
+  Server, 
+  TrendingUp, 
+  Target, 
+  DollarSign, 
+  Briefcase,
+  ChevronRight,
+  ListChecks,
+  Building2,
+  Menu,
+  X
+} from 'lucide-react';
+
+// --- DATA STORE ---
+// Memuat SELURUH data laporan tanpa pemangkasan sesuai instruksi
+const REPORT_DATA = {
+  companyInfo: {
+    name: "PT Aventis Solusi Prima",
+    year: "2026",
+    title: "LAPORAN KOMPREHENSIF RISET PASAR & STRATEGI PENETRASI BISNIS TEKNOLOGI B2B & B2G DI INDONESIA"
+  },
+  pillars: [
+    {
+      id: "epaper",
+      navTitle: "E-Paper & ESL",
+      icon: Monitor,
+      title: "BAGIAN 1: BISNIS E-PAPER & ELECTRONIC SHELF LABEL (ESL)",
+      subtitle: "Solusi efisiensi operasional lintas industri dengan layar cerdas BONA SMART TECHNOLOGY.",
+      execSummary: {
+        tech: "Layar digital e-paper (paper-like display).",
+        advantages: [
+          "Konsumsi daya sangat rendah (hanya menggunakan energi saat pembaruan layar).",
+          "Gambar bersifat bistable (menahan gambar tanpa batas waktu tanpa aliran listrik, informasi tetap terlihat saat mati listrik).",
+          "Kenyamanan visual tinggi (non-backlit dan lapisan matte anti-silau).",
+          "Ramah lingkungan (limbah rendah) dan beroperasi tanpa suara (silent)."
+        ],
+        sizes: "2.13 inci, 2.66 inci, 2.9 inci, 3.52 inci, 4.2 inci, 5.83 inci, 7.5 inci, dan 13.3 inci."
+      },
+      benefitValue: {
+        benefits: [
+          "Menghilangkan proses pencetakan dan pemasangan label harga/kertas pengumuman secara manual.",
+          "Memungkinkan pembaruan informasi (harga, jadwal, data pasien) secara real-time dan serentak di ratusan titik sekaligus.",
+          "Menyediakan fitur interaktif tambahan melalui integrasi QR Code/NFC bagi pelanggan atau staf."
+        ],
+        values: [
+          { title: "Efisiensi Finansial (ROI Jelas)", desc: "Menghemat ratusan juta rupiah per tahun dari pemangkasan biaya lembur karyawan, biaya cetak (tinta/kertas), dan denda akibat komplain salah harga." },
+          { title: "Agilitas Bisnis (Dynamic Pricing)", desc: "Memungkinkan peritel mengeksekusi strategi flash sale (omnichannel) secara instan untuk mendongkrak omzet pada jam-jam sibuk." },
+          { title: "ESG Compliance & Citra Modern", desc: "Mendukung kampanye Go Green perusahaan dan meningkatkan persepsi pelanggan/klien terhadap modernitas fasilitas." }
+        ]
+      },
+      market: {
+        cagr: "Pasar ESL Asia Pasifik diproyeksikan tumbuh dengan CAGR 13,9% - 15% (2025–2034). Di Indonesia, transformasi omnichannel ritel mendorong pertumbuhan sektor ini secara agresif sejalan dengan pertumbuhan ritel nasional di kisaran 4,7% - 5,6%.",
+        share: [
+          { segment: "Sektor Ritel & Farmasi (>60%)", desc: "Mendominasi adopsi karena tingginya urgensi sinkronisasi harga dan efisiensi upah pekerja." },
+          { segment: "Manufaktur & Logistik (~20%)", desc: "Untuk smart dashboard yang menampilkan picking list dan target produksi tanpa menyilaukan pekerja." },
+          { segment: "Kesehatan & Smart Office (~20%)", desc: "Segmen yang paling cepat berkembang (pertumbuhan CAGR >18%) untuk otomatisasi data pasien dan jadwal ruang rapat." }
+        ],
+        players: "Hanshow Technology (Dominan via PT Label Indonesia), VusionGroup (SES-imagotag), SoluM, dan Visionect."
+      },
+      gtm: [
+        { q: "Q1", title: "Fondasi Kemitraan & Setup Infrastruktur", points: ["Membangun kerja sama dengan perusahaan Point of Sales (Moka, Majoo) dan integrator Software Rumah Sakit (SIMRS) agar produk BONA SMART bersifat plug-and-play.", "Merancang skema Hardware-as-a-Service (HaaS) / berlangganan bulanan."] },
+        { q: "Q2", title: "Agresi 'Quick Wins' & Penetrasi PoC", points: ["Meluncurkan program Proof of Concept (PoC) 'Gratis 1 Rak selama 30 Hari' ke jaringan apotek dan kosmetik berskala menengah.", "Mempromosikan 'Kalkulator ROI' (penghematan biaya lembur & meminimalisir komplain salah harga)."] },
+        { q: "Q3", title: "Ekspansi Sektor Premium", points: ["Mengikuti pameran strategis B2B (misal: Hospital Expo).", "Menawarkan layar 4.2\" - 7.5\" untuk Smart Patient Room dan Smart Meeting Room."] },
+        { q: "Q4", title: "Penetrasi Skala Enterprise", points: ["Melakukan pitching ke Supermarket Tier-1 bermodalkan success story dari Q2 dan Q3.", "Fokus pada volume bundling skala besar."] }
+      ],
+      prospects: [
+        { category: "Sektor Ritel Umum & Supermarket", items: ["PT Sumber Alfaria Trijaya Tbk (Alfamart / Alfamidi)", "PT Indomarco Prismatama (Indomaret / Point Coffee)", "PT Supra Boga Lestari Tbk (Ranch Market / Farmers Market)", "PT Lion Super Indo (Super Indo)", "PT Trans Retail Indonesia (Transmart)", "PT Matahari Putra Prima Tbk (Hypermart / Foodmart)", "AEON Store Indonesia", "Grand Lucky Superstore", "PT KKV International Indonesia (KKV)", "Miniso Indonesia", "PT Mitra Adiperkasa Tbk (Foodhall / Sogo)", "Hero Supermarket"] },
+        { category: "Sektor Farmasi, Kesehatan & Kosmetik", items: ["PT Kimia Farma Apotek", "Apotek K-24", "PT Hero Supermarket Tbk (Guardian)", "PT Duta Intidaya Tbk (Watsons Indonesia)", "Boots Pharmacy Indonesia", "PT Social Bella Indonesia (Sociolla)", "Sephora Indonesia"] },
+        { category: "Sektor Elektronik & Khusus", items: ["PT Erajaya Swasembada Tbk (Erafone / iBox)", "PT Electronic City Indonesia Tbk", "PT Ace Hardware Indonesia Tbk (ACE)"] },
+        { category: "Sektor Rumah Sakit (Smart Patient Room)", items: ["Siloam Hospitals Group", "Mitra Keluarga Karyasehat Tbk", "Medikaloka Hermina Tbk (RS Hermina)", "Pondok Indah Medical Centre (RS Pondok Indah Group)", "RS Medistra Jakarta"] },
+        { category: "Sektor Perkantoran & Manufaktur", items: ["Astra International Tbk (Kantor Pusat & Pabrik)", "PT Unilever Indonesia Tbk", "Gedung Perkantoran SCBD (Pengelola Gedung / Tenant Besar)"] }
+      ],
+      pricing: [
+        { item: "Layar Ukuran Kecil (2.13\" - 2.9\")", price: "Rp 200.000 – Rp 750.000 / unit" },
+        { item: "Layar Ukuran Menengah (3.52\" - 4.2\")", price: "Rp 700.000 – Rp 1.500.000 / unit" },
+        { item: "Layar Ukuran Besar (Room Signage 5.83\" - 7.5\")", price: "Rp 1.500.000 – Rp 4.500.000 / unit" },
+        { item: "Digital Poster (13.3\")", price: "Rp 8.000.000 – Rp 15.000.000+ / unit" },
+        { item: "IoT Gateway / Base Station (Infrastruktur Wajib)", price: "Rp 5.000.000 - Rp 12.000.000 / titik" },
+        { item: "Lisensi Software (Infrastruktur Wajib)", price: "Rp 5.000.000 - Rp 15.000.000 / tahun" }
+      ]
+    },
+    {
+      id: "library",
+      navTitle: "Smart Library",
+      icon: BookOpen,
+      title: "BAGIAN 2: BISNIS SMART LIBRARY (SLiMS/Koha + RFID + AI)",
+      subtitle: "Solusi digitalisasi perpustakaan end-to-end dengan Open-Source Software unggulan, hardware RFID, dan Data Analytics.",
+      execSummary: {
+        tech: "Otomatisasi sirkulasi buku melalui mesin peminjaman mandiri (self-service kiosk) & pengamanan aset via gerbang sensor RFID.",
+        advantages: [
+          "Mesin Peminjaman Mandiri (Self-Service Kiosk).",
+          "Gerbang Sensor RFID (menggantikan barcode konvensional).",
+          "Data Analytics Cerdas untuk memprediksi tren literasi pengunjung demi optimasi pengadaan buku."
+        ],
+        sizes: "Hardware pendukung: RFID Tags, Staff Station, Security Gate 1 Lorong, Mesin Kiosk."
+      },
+      benefitValue: {
+        benefits: [
+          "Peminjaman dan pengembalian buku 100% mandiri oleh pemustaka (self-service).",
+          "Stock opname (inventarisasi) ribuan buku dapat dilakukan dalam hitungan menit hanya dengan menyapu rak menggunakan RFID Handheld Reader.",
+          "Alarm instan pada Security Gate jika ada buku yang dibawa keluar tanpa proses peminjaman yang sah."
+        ],
+        values: [
+          { title: "Peningkatan Kualitas SDM", desc: "Membebaskan pustakawan dari tugas klerikal kasir, sehingga fokus pada riset dan pelayanan akademik." },
+          { title: "Jaminan Akreditasi", desc: "Memenuhi standar tertinggi fasilitas teknologi informasi yang diwajibkan oleh lembaga akreditasi (BAN-PT)." },
+          { title: "Perlindungan Aset", desc: "Menghilangkan kerugian finansial akibat kehilangan buku-buku teks impor/langka yang mahal." },
+          { title: "Keputusan Berbasis Data", desc: "AI Analytics memastikan anggaran pengadaan perpustakaan dialokasikan untuk membeli buku yang benar-benar relevan." }
+        ]
+      },
+      market: {
+        cagr: "Pasar EdTech dan fasilitas pendidikan cerdas di Indonesia tumbuh stabil dengan CAGR 15% - 18%. Transformasi perpustakaan sangat didesak oleh regulasi Akreditasi Kampus (BAN-PT) dan anggaran pemerintah daerah untuk inklusi sosial berbasis literasi.",
+        share: [
+          { segment: "Pangsa Pasar Software (SLiMS)", desc: "SLiMS menguasai lebih dari 60%-70% pangsa pasar sistem perpustakaan di Indonesia. Ini adalah 'kolam' calon pelanggan yang matang untuk di-upsell hardware RFID." }
+        ],
+        players: "PT Micronics Internusa, PT Datamation, serta puluhan CV IT lokal dari komunitas pegiat SLiMS."
+      },
+      gtm: [
+        { q: "Q1", title: "Pembuatan Paket 'Bundling' & Konsolidasi", points: ["Menggandeng komunitas SLiMS lokal atau integrator open-source.", "Merilis paket 'Kustomisasi Software Gratis, Wajib Beli Hardware RFID' untuk menekan resistensi harga modal."] },
+        { q: "Q2", title: "Penetrasi Pasar Universitas", points: ["Mendekati PTS dan PTN menjelang tahun ajaran baru atau siklus akreditasi BAN-PT.", "Mendemonstrasikan Kios Self-Service yang terintegrasi API dengan Sistem Informasi Akademik (SIAKAD)."] },
+        { q: "Q3", title: "Ekspansi B2G & e-Katalog", points: ["Mendaftarkan seluruh SKU perangkat keras (Security Gate, Kiosk, RFID tag) ke dalam e-Katalog LKPP.", "Pitching ke Dinas Perpustakaan Kab/Kota dan Provinsi menggunakan anggaran APBD/DAK."] },
+        { q: "Q4", title: "Peluncuran SaaS AI Analytics", points: ["Menawarkan lisensi tahunan untuk dashboard prediksi tren peminjaman buku kepada klien existing (Upselling)."] }
+      ],
+      prospects: [
+        { category: "Universitas Negeri (PTN)", items: ["Universitas Indonesia (UI) - Depok", "Universitas Gadjah Mada (UGM) - Yogyakarta", "Institut Teknologi Bandung (ITB)", "Institut Pertanian Bogor (IPB)", "Universitas Airlangga (UNAIR) - Surabaya", "Universitas Brawijaya (UB) - Malang", "Universitas Diponegoro (UNDIP) - Semarang", "Universitas Padjadjaran (UNPAD) - Bandung", "Universitas Hasanuddin (UNHAS) - Makassar", "Institut Teknologi Sepuluh Nopember (ITS) - Surabaya"] },
+        { category: "Universitas Swasta (PTS)", items: ["Bina Nusantara (Binus) University", "Telkom University - Bandung", "Universitas Pelita Harapan (UPH) - Tangerang", "Universitas Tarumanagara (UNTAR) - Jakarta", "Universitas Trisakti - Jakarta", "Universitas Katolik Indonesia Atma Jaya", "Universitas Muhammadiyah Malang (UMM)", "Universitas Islam Indonesia (UII) - Yogyakarta"] },
+        { category: "Pemerintahan & Perpustakaan Daerah", items: ["Perpustakaan Nasional Republik Indonesia (Perpusnas RI)", "Dispusip Provinsi DKI Jakarta", "Dispusip Provinsi Jawa Barat", "Dispusip Provinsi Jawa Timur", "Dispusip Kota Surabaya", "Dispusip Kota Bandung", "Balai Layanan Perpustakaan (Grhatama Pustaka) DIY Yogyakarta"] },
+        { category: "Sekolah Premium & Internasional", items: ["Jakarta Intercultural School (JIS)", "British School Jakarta (BSJ)", "Sekolah Pelita Harapan (SPH)", "BPK Penabur (Jaringan Perpustakaan Sekolah)", "Binus School (Simprug / Serpong)"] }
+      ],
+      pricing: [
+        { item: "RFID Tags (Stiker UHF/HF)", price: "Rp 2.500 – Rp 6.000 / lembar" },
+        { item: "RFID Staff Station (Pad Meja Kasir)", price: "Rp 15.000.000 – Rp 35.000.000 / unit" },
+        { item: "RFID Security Gate (Tiang Alarm Sensor 1 Lorong)", price: "Rp 50.000.000 – Rp 120.000.000 / set" },
+        { item: "Mesin Peminjaman Mandiri (Self-Service Kiosk)", price: "Rp 75.000.000 – Rp 150.000.000 / unit" },
+        { item: "Jasa Integrasi SLiMS/Koha (API SIAKAD)", price: "Rp 25.000.000 – Rp 100.000.000+ (tergantung kustomisasi)" }
+      ]
+    },
+    {
+      id: "atms",
+      navTitle: "ATMS & Smart Pole",
+      icon: TrafficCone,
+      title: "BAGIAN 3: AI TRAFFIC MANAGEMENT & SMART POLE",
+      subtitle: "Infrastruktur fondasi Smart City untuk kota masa depan dan kawasan mandiri komersial.",
+      execSummary: {
+        tech: "Sistem pengatur lampu lalu lintas adaptif (ATMS) dan Tiang jalan pintar terintegrasi (Smart Pole).",
+        advantages: [
+          "ATMS: Menggunakan kamera AI (Computer Vision) mendeteksi volume kendaraan real-time (menggantikan timer statis).",
+          "Smart Pole: Mengintegrasikan Lampu PJU LED, CCTV, Wi-Fi publik, sensor kualitas udara (PM 2.5), Layar LED Iklan (DOOH), hingga stasiun EV Charger."
+        ],
+        sizes: "Skala simpang lalu lintas dan tiang kawasan jalan."
+      },
+      benefitValue: {
+        benefits: [
+          "Mendeteksi panjang antrean kendaraan secara real-time untuk menyesuaikan durasi lampu hijau secara otomatis (ATMS).",
+          "Memberikan fungsi 'Green Wave' (Jalur Hijau) untuk prioritas VVIP, Ambulans, dan Pemadam Kebakaran.",
+          "Smart Pole menyembunyikan kabel serat optik yang semrawut, menyediakan Wi-Fi, dan mengisi daya EV di satu tiang estetik."
+        ],
+        values: [
+          { title: "Pendapatan Daerah/Kawasan (Monetisasi)", desc: "Membuka revenue stream baru melalui penyewaan Layar LED DOOH dan stasiun EV Charging berbayar pada tiang jalan." },
+          { title: "Kepatuhan Penegakan Hukum (ETLE)", desc: "Integrasi AI Vision langsung dengan sistem tilang elektronik Polri untuk meningkatkan ketertiban dan PNBP." },
+          { title: "Estetika & Nilai Properti", desc: "Kawasan tanpa kabel udara dengan tata cahaya cerdas secara drastis meningkatkan nilai jual properti bagi pengembang Township." }
+        ]
+      },
+      market: {
+        cagr: "Pasar Intelligent Transport System (ITS) dan Smart City di Indonesia diproyeksikan melonjak pesat dengan CAGR 18% - 22%. Katalisator: IKN, 100 Smart City Kemenkominfo, dan perluasan masif ETLE.",
+        share: [
+          { segment: "Pemerintah Daerah", desc: "Sebagian besar perempatan di 514 Kabupaten/Kota masih analog." },
+          { segment: "Sektor Swasta (Properti)", desc: "Smart Pole memiliki potensi raksasa menyambut transisi kendaraan listrik (EV Charger komunal di perumahan elit)." }
+        ],
+        players: "Nodeflux (pakar AI Vision), Qlue (Command Center), PT INTI, serta vendor hardware global (Hikvision, Dahua, Huawei)."
+      },
+      gtm: [
+        { q: "Q1", title: "Sertifikasi TKDN & E-Katalog Nasional", points: ["Menjalin kerja sama perakitan lokal untuk mencapai TKDN minimal 25-40%.", "Mendaftarkan produk ATMS dan Smart Pole ke e-Katalog LKPP (syarat mutlak B2G)."] },
+        { q: "Q2", title: "Taktik PoC Simpang Kritis", points: ["Menawarkan PoC gratis sistem ATMS di 1 perempatan paling macet di kota lapis kedua (Tier-2) selama 3 bulan.", "Menggunakan data pengurangan antrean untuk pitching ke Gubernur/Wali Kota lain."] },
+        { q: "Q3", title: "Penetrasi Sektor Swasta & Subsidi DOOH", points: ["Mendekati pengembang Township dan operator jalan tol.", "Model Subsidi DOOH: Menjual Smart Pole dengan diskon besar ke pengembang, dengan hak komersial sewa Layar LED dipegang PT Aventis."] },
+        { q: "Q4", title: "Integrasi ETLE Nasional & Command Center", points: ["Berkolaborasi dengan Korlantas Polri daerah untuk integrasi kamera ATMS dengan sistem tilang elektronik.", "Penawaran software Command Center terintegrasi skala provinsi."] }
+      ],
+      prospects: [
+        { category: "Pemerintah Daerah, Dishub & Otorita", items: ["Otorita Ibu Kota Nusantara (OIKN)", "Dishub Provinsi DKI Jakarta", "Dishub Provinsi Jawa Barat", "Dishub Provinsi Jawa Timur", "Dishub Provinsi Jawa Tengah", "Dishub Kota Surabaya", "Dishub Kota Bandung", "Dishub Kota Semarang", "Dishub Kota Medan", "Dishub Kota Makassar", "Dishub Kota Tangerang", "Dishub Kota Tangerang Selatan", "Dishub Kota Bekasi", "Dishub Kota Bogor", "Dishub Kota Surakarta (Solo)"] },
+        { category: "Institusi Keamanan & Pengelola Tol", items: ["Korlantas Polri (Mabes Polri) - Integrasi Nasional", "Ditlantas Polda Metro Jaya", "PT Jasa Marga (Persero) Tbk", "PT Astra Tol Nusantara (Astra Infra)", "PT Hutama Karya (Persero) - Tol Trans Sumatera", "PT Citra Marga Nusaphala Persada Tbk (CMNP)", "PT Nusantara Infrastructure Tbk"] },
+        { category: "Pengembang Kota Mandiri (Township)", items: ["Sinar Mas Land (BSD City & Kota Deltamas)", "Agung Sedayu Group (PIK 1, PIK 2, Sedayu City)", "PT Lippo Karawaci Tbk (Lippo Village & Meikarta)", "PT Summarecon Agung Tbk (Kelapa Gading, Serpong, Bandung)", "PT Ciputra Development Tbk (CitraRaya Tangerang, CitraLand)", "PT Alam Sutera Realty Tbk", "PT Kawasan Industri Jababeka Tbk", "PT Pengembangan Pariwisata Indonesia / ITDC (Nusa Dua & Mandalika)"] }
+      ],
+      pricing: [
+        { item: "Kamera AI Lalin (Vehicle Counting, ANPR)", price: "Rp 20.000.000 – Rp 65.000.000 / unit" },
+        { item: "ATMS Controller Cabinet (Kabinet Simpang)", price: "Rp 100.000.000 – Rp 250.000.000 / simpang" },
+        { item: "Software ATMS Command Center Dashboard", price: "Rp 300.000.000 – Rp 1.000.000.000+ / kota" },
+        { item: "Smart Pole Basic (Lampu LED, CCTV, Wi-Fi, Sensor)", price: "Rp 60.000.000 – Rp 120.000.000 / tiang" },
+        { item: "Smart Pole Premium (Tambah LED Iklan & EV Charger)", price: "Rp 150.000.000 – Rp 350.000.000 / tiang" }
+      ]
+    },
+    {
+      id: "itos",
+      navTitle: "IT Outsourcing",
+      icon: Server,
+      title: "BAGIAN 4: BISNIS IT OUTSOURCING & MANAGED SERVICES",
+      subtitle: "Solusi penyediaan talenta IT profesional dan pengelolaan infrastruktur menyeluruh dengan jaminan SLA.",
+      execSummary: {
+        tech: "Layanan SDM (People) dan Layanan Infrastruktur (Managed Services).",
+        advantages: [
+          "IT Outsourcing (ITOS): Penyediaan dedicated tenaga kerja IT ahli (Software Developer, Network Engineer, Helpdesk) mengeliminasi biaya rekrutmen & turnover.",
+          "Managed Services (MS): Pengambilalihan operasional IT (manajemen server/Cloud, jaringan, update software, hingga Security Operations Center / SOC 24/7)."
+        ],
+        sizes: "Skala enterprise dengan SLA yang dapat disesuaikan."
+      },
+      benefitValue: {
+        benefits: [
+          "Dukungan teknis dan pemantauan sistem jaringan berjalan 24/7 tanpa interupsi.",
+          "Akses langsung ke pool spesialis IT senior (Cloud Architect, Cybersecurity Expert) tanpa perlu merekrut permanen.",
+          "Resolusi masalah IT terikat pada kepastian target waktu penyelesaian (Service Level Agreement / SLA)."
+        ],
+        values: [
+          { title: "Fokus Pada Kompetensi Inti", desc: "Perusahaan non-IT dapat mengalihkan energi ke bisnis utama, membiarkan manajemen IT ditangani oleh ahlinya." },
+          { title: "Prediktabilitas Anggaran (CapEx ke OpEx)", desc: "Menghindari biaya kejutan akibat kerusakan server, mengubahnya menjadi biaya operasional bulanan yang dapat diprediksi." },
+          { title: "Mitigasi Risiko Keamanan Siber", desc: "Menurunkan risiko kebangkrutan atau denda regulasi (UU PDP) akibat serangan Ransomware atau kebocoran data." }
+        ]
+      },
+      market: {
+        cagr: "Pasar IT Outsourcing dan Managed Services di Indonesia diproyeksikan tumbuh sangat kuat dengan CAGR 11% - 14%. Dipicu oleh digitalisasi perbankan, adopsi Cloud, dan ancaman serangan siber.",
+        share: [
+          { segment: "Perusahaan Non-IT", desc: "Mulai menyadari mengelola IT sendiri sangat mahal. Memilih mengubah CapEx menjadi OpEx." }
+        ],
+        players: "Lintasarta, Telkomsigma, Multipolar Technology, Mastersystem Infotama, CBN, serta boutique IT Consultant lokal."
+      },
+      gtm: [
+        { q: "Q1", title: "Formulasi Service Catalog & Rekrutmen", points: ["Merumuskan tingkat layanan SLA (Silver, Gold, Platinum) beserta waktu respons (RTO/RPO).", "Membangun talent pool (database kandidat programmer dan engineer) yang diseleksi ketat."] },
+        { q: "Q2", title: "Taktik Lead Magnet 'Free IT Assessment'", points: ["Menawarkan 'Audit Kesehatan Jaringan & Keamanan Siber Gratis' kepada perusahaan skala menengah.", "Laporan audit menyoroti kerentanan, diikuti proposal pengambilalihan (Managed Services) untuk menutup celah tersebut."] },
+        { q: "Q3", title: "Penetrasi Sektor Mid-Enterprise", points: ["Fokus pada perusahaan manufaktur, rumah sakit, dan logistik yang butuh ERP 24 jam namun sulit merekrut SDM loyal.", "Menawarkan Helpdesk Outsourcing L1 dan L2."] },
+        { q: "Q4", title: "Penguncian Kontrak Jangka Panjang", points: ["Negosiasi perpanjangan kontrak 1-3 tahun (menjamin Recurring Revenue).", "Up-selling Managed Cybersecurity (SOC) ke klien perbankan/finansial terkait regulasi OJK & UU PDP."] }
+      ],
+      prospects: [
+        { category: "Sektor Perbankan, Fintech & Keuangan", items: ["BCA Digital (blu)", "PT Bank Jago Tbk", "SeaBank Indonesia", "PT FinAccel Finance Indonesia (Kredivo)", "PT Espay Debit Indonesia Koe (DANA)", "PT Fliptech Lentera Inspirasi Pertiwi (Flip)", "PT Amartha Mikro Fintek (Amartha)", "PT Akulaku Silvrr Indonesia (Akulaku)", "Bank Neo Commerce Tbk (BNC)", "PT BFI Finance Indonesia Tbk"] },
+        { category: "Sektor Logistik & E-Commerce", items: ["PT Global Jet Express (J&T Express)", "PT SiCepat Ekspres Indonesia", "PT Tri Adi Bersama (Anteraja)", "PT Tokopedia", "PT Global Digital Niaga Tbk (Blibli)", "PT LION Express (Lion Parcel)"] },
+        { category: "Sektor Manufaktur, FMCG & Retail", items: ["PT Indofood Sukses Makmur Tbk", "PT Mayora Indah Tbk", "PT Kalbe Farma Tbk", "PT GarudaFood Putra Putri Jaya Tbk", "Wings Group Indonesia", "Dexa Medica", "PT Kino Indonesia Tbk"] },
+        { category: "Sektor Pemerintahan & BUMN", items: ["Pelabuhan Indonesia (Pelindo)", "Angkasa Pura Indonesia (InJourney Airports)", "Kereta Api Indonesia (KAI)", "BPJS Kesehatan", "BPJS Ketenagakerjaan"] },
+        { category: "Tech-Startup & Agregator", items: ["Traveloka", "Halodoc"] }
+      ],
+      pricing: [
+        { item: "IT Helpdesk & Desktop Support (L1/L2)", price: "Rp 7.000.000 – Rp 15.000.000 / orang / bulan" },
+        { item: "SysAdmin / Network & Infra Engineer", price: "Rp 15.000.000 – Rp 25.000.000 / orang / bulan" },
+        { item: "Senior Cloud Architect / CyberSec / Software Dev", price: "Rp 25.000.000 – Rp 50.000.000+ / orang / bulan" },
+        { item: "Managed Network & Infra (Remote)", price: "Rp 500.000 – Rp 2.500.000 / perangkat / bulan" },
+        { item: "Managed SOC 24/7", price: "Rp 30.000.000 – Rp 150.000.000+ / bulan" }
+      ]
+    }
+  ]
+};
+
+// --- COMPONENTS ---
+
+const DashboardHome = ({ setTab }) => (
+  <div className="space-y-6 animation-fade-in">
+    <div className="bg-gradient-to-r from-blue-800 to-indigo-900 rounded-2xl p-8 text-white shadow-lg relative overflow-hidden">
+      <div className="absolute top-0 right-0 opacity-10">
+        <Building2 size={300} className="-mr-10 -mt-10" />
+      </div>
+      <h1 className="text-3xl font-bold mb-2 relative z-10">{REPORT_DATA.companyInfo.title}</h1>
+      <p className="text-blue-100 text-lg relative z-10">Master Plan Strategis {REPORT_DATA.companyInfo.year} | {REPORT_DATA.companyInfo.name}</p>
+    </div>
+
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {REPORT_DATA.pillars.map((pillar) => {
+        const Icon = pillar.icon;
+        return (
+          <div 
+            key={pillar.id}
+            onClick={() => setTab(pillar.id)}
+            className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md hover:border-blue-300 transition-all cursor-pointer group"
+          >
+            <div className="bg-blue-50 w-14 h-14 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-600 transition-colors">
+              <Icon className="text-blue-600 group-hover:text-white" size={28} />
+            </div>
+            <h3 className="font-bold text-slate-800 text-lg mb-2">{pillar.navTitle}</h3>
+            <p className="text-slate-500 text-sm line-clamp-3">{pillar.subtitle}</p>
+            <div className="mt-4 flex items-center text-blue-600 text-sm font-semibold">
+              Lihat Laporan Detail <ChevronRight size={16} className="ml-1" />
+            </div>
+          </div>
+        )
+      })}
+    </div>
+
+    <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-100">
+      <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center">
+        <ListChecks className="mr-2 text-blue-600" /> Executive Note
+      </h2>
+      <p className="text-slate-600 leading-relaxed">
+        Dokumen ini bersifat konfidensial dan disusun secara komprehensif sebagai panduan strategis bagi Dewan Direksi dan Manajemen Eksekutif <strong>PT Aventis Solusi Prima</strong>. Seluruh data prospek klien, estimasi harga, dan strategi GTM (Go-to-Market) telah disesuaikan dengan kondisi riil pasar B2B dan B2G di Indonesia untuk dieksekusi pada tahun kalender berjalan.
+      </p>
+    </div>
+  </div>
+);
+
+const SectionCard = ({ title, icon: Icon, children }) => (
+  <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8 animation-fade-in">
+    <div className="border-b border-slate-100 bg-slate-50/50 px-6 py-4 flex items-center">
+      <div className="bg-blue-100 p-2 rounded-lg mr-3">
+        <Icon className="text-blue-700" size={20} />
+      </div>
+      <h2 className="text-xl font-bold text-slate-800">{title}</h2>
+    </div>
+    <div className="p-6">
+      {children}
+    </div>
+  </div>
+);
+
+const PillarDetail = ({ data }) => {
+  return (
+    <div className="space-y-6 pb-12">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-slate-800 mb-2">{data.title}</h1>
+        <p className="text-lg text-slate-500">{data.subtitle}</p>
+      </div>
+
+      <SectionCard title="Executive Summary & Teknologi Inti" icon={Monitor}>
+        <div className="grid md:grid-cols-2 gap-8">
+          <div>
+            <h4 className="font-semibold text-slate-800 mb-3 uppercase tracking-wider text-xs text-blue-600">Teknologi</h4>
+            <p className="text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100">{data.execSummary.tech}</p>
+            
+            <h4 className="font-semibold text-slate-800 mb-3 mt-6 uppercase tracking-wider text-xs text-blue-600">Skala / Ukuran</h4>
+            <p className="text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100">{data.execSummary.sizes}</p>
+          </div>
+          <div>
+            <h4 className="font-semibold text-slate-800 mb-3 uppercase tracking-wider text-xs text-blue-600">Keunggulan Utama</h4>
+            <ul className="space-y-3">
+              {data.execSummary.advantages.map((adv, idx) => (
+                <li key={idx} className="flex items-start">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 mr-3 flex-shrink-0"></span>
+                  <span className="text-slate-600">{adv}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Benefit & Value Proposition" icon={Briefcase}>
+        <div className="grid md:grid-cols-2 gap-8">
+          <div>
+            <h3 className="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Manfaat Fungsional (Benefit)</h3>
+            <ul className="space-y-4">
+              {data.benefitValue.benefits.map((ben, idx) => (
+                <li key={idx} className="flex items-start bg-blue-50/50 p-4 rounded-xl">
+                  <ListChecks className="text-blue-600 mt-0.5 mr-3 flex-shrink-0" size={18} />
+                  <span className="text-slate-700">{ben}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+             <h3 className="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Nilai Jual Strategis (Value)</h3>
+             <div className="space-y-4">
+              {data.benefitValue.values.map((val, idx) => (
+                <div key={idx} className="border border-slate-100 p-4 rounded-xl">
+                  <h4 className="font-bold text-slate-800 text-sm mb-1">{val.title}</h4>
+                  <p className="text-slate-600 text-sm">{val.desc}</p>
+                </div>
+              ))}
+             </div>
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Lanskap Pasar, CAGR & Potensi" icon={TrendingUp}>
+        <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5 mb-6">
+          <p className="text-indigo-900 font-medium leading-relaxed">{data.market.cagr}</p>
+        </div>
+        
+        <div className="grid md:grid-cols-2 gap-6 mb-6">
+          {data.market.share.map((sh, idx) => (
+             <div key={idx} className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                <div className="font-bold text-slate-800 mb-2 pb-2 border-b border-slate-100 flex items-center">
+                   <Target size={16} className="text-orange-500 mr-2"/>
+                   {sh.segment}
+                </div>
+                <p className="text-slate-600 text-sm">{sh.desc}</p>
+             </div>
+          ))}
+        </div>
+        
+        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-start">
+          <Building2 className="text-slate-400 mr-3 mt-1 flex-shrink-0" size={20} />
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Pemain & Kompetitor di Indonesia</h4>
+            <p className="text-slate-700 font-medium">{data.market.players}</p>
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Strategi Go-To-Market (GTM) Tahunan" icon={Target}>
+        <div className="grid md:grid-cols-4 gap-4">
+          {data.gtm.map((q, idx) => (
+            <div key={idx} className="relative">
+              <div className="bg-slate-800 text-white font-bold text-sm py-1.5 px-3 rounded-t-xl inline-block relative z-10">
+                Kuartal {q.q}
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl rounded-tl-none p-5 h-full relative -mt-0.5 shadow-sm">
+                <h4 className="font-bold text-slate-800 text-sm mb-3 leading-tight">{q.title}</h4>
+                <ul className="space-y-3">
+                  {q.points.map((pt, i) => (
+                    <li key={i} className="text-sm text-slate-600 flex items-start">
+                      <ChevronRight size={14} className="text-blue-500 mt-0.5 mr-1 flex-shrink-0" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Daftar 30 Calon Klien Potensial (Prospects)" icon={Building2}>
+        <p className="text-sm text-slate-500 mb-6 pb-4 border-b">Target spesifik perusahaan/instansi di Indonesia untuk dieksekusi oleh tim sales B2B/B2G.</p>
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {data.prospects.map((category, idx) => (
+            <div key={idx} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+              <div className="bg-slate-100 py-2 px-4 border-b border-slate-200">
+                <h4 className="font-bold text-slate-800 text-sm">{category.category}</h4>
+              </div>
+              <ul className="p-4 space-y-2">
+                {category.items.map((item, i) => (
+                  <li key={i} className="text-sm text-slate-600 flex items-center">
+                     <div className="w-5 text-slate-300 text-xs font-mono">{i+1}.</div>
+                     <div className="flex-1 truncate hover:text-blue-600 hover:whitespace-normal cursor-default transition-all">{item}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Katalog Estimasi Harga Pasar" icon={DollarSign}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50 border-y border-slate-200">
+                <th className="py-3 px-4 font-semibold text-slate-700 w-2/3">Item / Layanan</th>
+                <th className="py-3 px-4 font-semibold text-slate-700">Estimasi Harga (IDR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.pricing.map((price, idx) => (
+                <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
+                  <td className="py-4 px-4 text-slate-800 font-medium">{price.item}</td>
+                  <td className="py-4 px-4 text-blue-700 font-semibold whitespace-nowrap">{price.price}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-slate-400 mt-4 italic">
+          *Harga di atas adalah estimasi rata-rata pasar B2B/B2G di Indonesia dan dapat berfluktuasi sesuai dengan volume pesanan, spesifikasi teknis akhir, dan penyesuaian inflasi tahun berjalan.
+        </p>
+      </SectionCard>
+    </div>
+  )
+}
+
+// --- MAIN APP LAYOUT ---
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const renderContent = () => {
+    if (activeTab === 'dashboard') {
+      return <DashboardHome setTab={setActiveTab} />;
+    }
+    const pillarData = REPORT_DATA.pillars.find(p => p.id === activeTab);
+    return pillarData ? <PillarDetail data={pillarData} /> : <div>Not Found</div>;
+  };
+
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard Utama', icon: LayoutDashboard },
+    ...REPORT_DATA.pillars.map(p => ({ id: p.id, label: p.navTitle, icon: p.icon }))
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-slate-800 selection:bg-blue-200">
+      
+      {/* Mobile Header */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200 z-50 flex items-center justify-between px-4">
+        <div className="font-bold text-blue-900 text-lg flex items-center">
+          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-2 text-white font-black">A</div>
+          Aventis
+        </div>
+        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-slate-600">
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      {/* Sidebar Navigation */}
+      <div className={`
+        fixed lg:sticky top-0 left-0 h-screen w-72 bg-white border-r border-slate-200 flex flex-col z-40 transition-transform duration-300
+        ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+      `}>
+        <div className="p-6 border-b border-slate-100 hidden lg:block">
+          <div className="font-black text-2xl text-blue-900 flex items-center tracking-tight">
+             <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-800 rounded-xl flex items-center justify-center mr-3 text-white shadow-md">
+                A
+             </div>
+             AVENTIS
+          </div>
+          <p className="text-xs font-semibold text-slate-400 mt-2 uppercase tracking-widest">Solusi Prima</p>
+        </div>
+
+        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-2 mt-16 lg:mt-0">
+          <p className="px-4 text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Navigasi Laporan</p>
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setIsMobileMenuOpen(false);
+                  window.scrollTo(0,0);
+                }}
+                className={`w-full flex items-center px-4 py-3 rounded-xl transition-all font-medium text-left
+                  ${isActive 
+                    ? 'bg-blue-50 text-blue-700 shadow-sm border border-blue-100' 
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'}
+                `}
+              >
+                <Icon size={20} className={`mr-3 ${isActive ? 'text-blue-600' : 'text-slate-400'}`} />
+                {item.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="p-6 border-t border-slate-100 bg-slate-50 mt-auto">
+          <div className="text-xs text-slate-500 font-medium">Dokumen Rahasia Internal</div>
+          <div className="text-[10px] text-slate-400 mt-1">Dirancang untuk Direksi PT Aventis</div>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex-1 overflow-x-hidden pt-20 lg:pt-0">
+        <main className="max-w-6xl mx-auto p-4 md:p-8">
+          {renderContent()}
+        </main>
+      </div>
+      
+      {/* Overlay for mobile menu */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-slate-800/20 z-30 lg:hidden backdrop-blur-sm"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+      
+      <style dangerouslySetInnerHTML={{__html: `
+        .animation-fade-in {
+          animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}} />
+    </div>
+  );
+}
